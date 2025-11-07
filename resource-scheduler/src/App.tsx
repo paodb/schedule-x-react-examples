@@ -12,33 +12,28 @@ import 'temporal-polyfill/global'
 function App() {
   const eventsServicePlugin = useState(() => createEventsServicePlugin())[0];
 
-  const resourceViewConfig = useState(() => createConfig())[0]
+  const resourceViewConfig = useState(() => {
+    // 1. Create the base config
+    const config = createConfig();
+
+    // 2. Generate 100 resources
+    const generatedResources = Array.from({ length: 100 }, (v, index) => {
+      const i = index + 1; // To get 1-100
+      return {
+        label: 'Test ' + i,
+        id: 'test' + i
+      };
+    });
+
+    // 3. Assign the generated resources to the config
+    config.resources.value = generatedResources;
+
+    // 4. Return the fully configured object as the initial state
+    return config;
+  })[0];
+
   const hourlyView = useState(() => createHourlyView(resourceViewConfig))[0]
   const dailyView = useState(() => createDailyView(resourceViewConfig))[0]
-
-  useEffect(() => {
-    resourceViewConfig.resources.value = [
-      {
-        label: 'Room 100',
-        id: '1'
-      },
-      {
-        labelHTML: '<span>Room <strong>101</strong></span>',
-        id: '2',
-        colorName: 'room-101',
-        lightColors: {
-          main: '#1c7df9',
-          container: '#d2e7ff',
-          onContainer: '#002859'
-        },
-        darkColors: {
-          main: '#c0dfff',
-          onContainer: '#dee6ff',
-          container: '#426aa2'
-        }
-      }
-    ]
-  }, []);
 
   const calendar = useCalendarApp({
     views: [
@@ -51,14 +46,14 @@ function App() {
         title: 'Event 1',
         start: Temporal.ZonedDateTime.from('2024-05-11T04:00:00+09:00[Asia/Tokyo]'),
         end: Temporal.ZonedDateTime.from('2024-05-11T06:00:00+09:00[Asia/Tokyo]'),
-        resourceId: '1'
+        resourceId: 'test1'
       },
       {
         id: uuidv4(),
         title: 'Event 2',
         start: Temporal.ZonedDateTime.from('2024-05-11T01:00:00+09:00[Asia/Tokyo]'),
-        end: Temporal.ZonedDateTime.from('2024-05-11T12:00:00+09:00[Asia/Tokyo]'),
-        resourceId: '2'
+        end: Temporal.ZonedDateTime.from('2024-05-11T13:00:00+09:00[Asia/Tokyo]'),
+        resourceId: 'test2'
       }
     ],
     selectedDate: Temporal.PlainDate.from('2024-05-11'),
